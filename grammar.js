@@ -79,12 +79,6 @@ module.exports = grammar({
       optional(","),
     ),
 
-    value_list: $ => seq(
-      $._value,
-      repeat(seq(",", $._value)),
-      optional(","),
-    ),
-
     decorator: $ => prec.right(seq(
       "@",
       field("name", $.identifier_or_member_expression),
@@ -92,7 +86,7 @@ module.exports = grammar({
     )),
 
     decorator_arguments: $ => seq(
-      "(", optional($.value_list), ")",
+      "(", optional($.expression_list), ")",
     ),
 
     directive: $ => prec.right(seq(
@@ -174,6 +168,8 @@ module.exports = grammar({
 
     _primary_expression: $ => choice(
       $._literal,
+      $.object_value,
+      $.array_value,
       $.reference_expression,
       $.parenthesized_expression,
       $.model_expression,
@@ -294,6 +290,7 @@ module.exports = grammar({
     ),
 
     alias_statement: $ => seq(
+      optional($.annotation_list),
       "alias",
       field("name", $.identifier),
       optional($.template_parameters),
@@ -303,6 +300,7 @@ module.exports = grammar({
     ),
 
     augment_decorator_statement: $ => seq(
+      optional($.annotation_list),
       "@@",
       field("name", $.identifier_or_member_expression),
       optional($.decorator_arguments),
@@ -384,7 +382,19 @@ module.exports = grammar({
 
     parenthesized_expression: $ => seq("(", $._expression, ")"),
 
-    template_arguments: $ => seq("<", $.expression_list, ">"),
+    template_arguments: $ => seq(
+      "<",
+      choice($._expression, $.named_template_argument),
+      repeat(seq(",", choice($._expression, $.named_template_argument))),
+      optional(","),
+      ">",
+    ),
+
+    named_template_argument: $ => seq(
+      field("name", $.identifier),
+      "=",
+      field("value", $._expression),
+    ),
 
     template_parameters: $ => seq("<", $.template_parameter_list, ">"),
 
@@ -447,7 +457,7 @@ module.exports = grammar({
       "never",
     ),
 
-    plain_identifier: $ => /[a-zA-Z_][a-zA-Z0-9_$]*/,
+    plain_identifier: $ => /[a-zA-Z_$][a-zA-Z0-9_$]*/,
 
     backticked_identifier: $ => seq(
       "`",
@@ -462,7 +472,7 @@ module.exports = grammar({
 
     member_expression: $ => seq(
       field("base", $.identifier),
-      repeat1(seq(".", field("member", $.identifier))),
+      repeat1(seq(choice(".", "::"), field("member", $.identifier))),
     ),
 
     _literal: $ => prec(1, choice(
