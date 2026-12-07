@@ -268,31 +268,28 @@ model Foo is [A, B, C];
               (identifier
                 (plain_identifier)))
             (template_arguments
-              (expression_list
-                (reference_expression
-                  (identifier_or_member_expression
-                    (identifier
-                      (plain_identifier)))))))
+              (reference_expression
+                (identifier_or_member_expression
+                  (identifier
+                    (plain_identifier))))))
           (reference_expression
             (identifier_or_member_expression
               (identifier
                 (plain_identifier)))
             (template_arguments
-              (expression_list
-                (reference_expression
-                  (identifier_or_member_expression
-                    (identifier
-                      (plain_identifier))))))))
+              (reference_expression
+                (identifier_or_member_expression
+                  (identifier
+                    (plain_identifier)))))))
         (reference_expression
           (identifier_or_member_expression
             (identifier
               (plain_identifier)))
           (template_arguments
-            (expression_list
-              (reference_expression
-                (identifier_or_member_expression
-                  (identifier
-                    (plain_identifier))))))))))
+            (reference_expression
+              (identifier_or_member_expression
+                (identifier
+                  (plain_identifier)))))))))
   (model_statement
     (identifier
       (plain_identifier))
@@ -424,11 +421,10 @@ model Foo is A<T>;
           (identifier
             (plain_identifier)))
         (template_arguments
-          (expression_list
-            (reference_expression
-              (identifier_or_member_expression
-                (identifier
-                  (plain_identifier))))))))))
+          (reference_expression
+            (identifier_or_member_expression
+              (identifier
+                (plain_identifier)))))))))
 
 ============================================
 Models
@@ -704,11 +700,10 @@ alias A<Foo> = B<C>;
         (identifier
           (plain_identifier)))
       (template_arguments
-        (expression_list
-          (reference_expression
-            (identifier_or_member_expression
-              (identifier
-                (plain_identifier)))))))))
+        (reference_expression
+          (identifier_or_member_expression
+            (identifier
+              (plain_identifier))))))))
 
 ============================================
 Decorator augments
@@ -730,7 +725,7 @@ Decorator augments
       (identifier
         (plain_identifier)))
     (decorator_arguments
-      (value_list
+      (expression_list
         (quoted_string_literal
           (quoted_string_fragment))
         (quoted_string_literal
@@ -940,17 +935,18 @@ interface WidgetService extends Resource.ResourceOperations<Widget, Error> {
             (identifier
               (plain_identifier)))
           (decorator_arguments
-            (value_list
-              (identifier_or_member_expression
-                (identifier
-                  (plain_identifier)))))))
+            (expression_list
+              (reference_expression
+                (identifier_or_member_expression
+                  (identifier
+                    (plain_identifier))))))))
       (annotation
         (decorator
           (identifier_or_member_expression
             (identifier
               (plain_identifier)))
           (decorator_arguments
-            (value_list
+            (expression_list
               (object_value
                 (object_member
                   (identifier
@@ -1019,13 +1015,14 @@ interface WidgetService extends Resource.ResourceOperations<Widget, Error> {
                   (identifier
                     (plain_identifier)))
                 (decorator_arguments
-                  (value_list
-                    (identifier_or_member_expression
-                      (member_expression
-                        (identifier
-                          (plain_identifier))
-                        (identifier
-                          (plain_identifier)))))))))
+                  (expression_list
+                    (reference_expression
+                      (identifier_or_member_expression
+                        (member_expression
+                          (identifier
+                            (plain_identifier))
+                          (identifier
+                            (plain_identifier))))))))))
           (identifier
             (plain_identifier))
           (reference_expression
@@ -1070,15 +1067,14 @@ interface WidgetService extends Resource.ResourceOperations<Widget, Error> {
               (identifier
                 (plain_identifier))))
           (template_arguments
-            (expression_list
-              (reference_expression
-                (identifier_or_member_expression
-                  (identifier
-                    (plain_identifier))))
-              (reference_expression
-                (identifier_or_member_expression
-                  (identifier
-                    (plain_identifier)))))))))
+            (reference_expression
+              (identifier_or_member_expression
+                (identifier
+                  (plain_identifier))))
+            (reference_expression
+              (identifier_or_member_expression
+                (identifier
+                  (plain_identifier))))))))
     (interface_body
       (interface_member
         (annotation_list
@@ -1088,13 +1084,14 @@ interface WidgetService extends Resource.ResourceOperations<Widget, Error> {
                 (identifier
                   (plain_identifier)))
               (decorator_arguments
-                (value_list
-                  (identifier_or_member_expression
-                    (member_expression
-                      (identifier
-                        (plain_identifier))
-                      (identifier
-                        (plain_identifier))))))))
+                (expression_list
+                  (reference_expression
+                    (identifier_or_member_expression
+                      (member_expression
+                        (identifier
+                          (plain_identifier))
+                        (identifier
+                          (plain_identifier)))))))))
           (annotation
             (decorator
               (identifier_or_member_expression
@@ -1106,7 +1103,7 @@ interface WidgetService extends Resource.ResourceOperations<Widget, Error> {
                 (identifier
                   (plain_identifier)))
               (decorator_arguments
-                (value_list
+                (expression_list
                   (quoted_string_literal
                     (quoted_string_fragment)))))))
         (identifier
@@ -1175,7 +1172,7 @@ union Foo {
                 (identifier
                   (plain_identifier)))
               (decorator_arguments
-                (value_list
+                (expression_list
                   (quoted_string_literal
                     (quoted_string_fragment)))))))
         (parenthesized_expression
@@ -1325,7 +1322,7 @@ namespace App {
                 (identifier
                   (plain_identifier)))
               (decorator_arguments
-                (value_list
+                (expression_list
                   (triple_quoted_string_literal
                     (triple_quoted_string_fragment)
                     (triple_quoted_string_fragment)
@@ -1338,7 +1335,7 @@ namespace App {
                 (identifier
                   (plain_identifier)))
               (decorator_arguments
-                (value_list
+                (expression_list
                   (quoted_string_literal
                     (quoted_string_fragment))))))
           (annotation
@@ -1354,3 +1351,367 @@ namespace App {
             (identifier_or_member_expression
               (identifier
                 (plain_identifier)))))))))
+
+============================================
+Decorator arguments as expressions
+============================================
+
+@useAuth(BearerAuth | ApiKeyAuth<ApiKeyLocation.header, "api-key">)
+@useAuth(OAuth2Auth<[MyFlow]>)
+@server("{endpoint}/api", "Service endpoint", { endpoint: url })
+namespace PetStore;
+
+---
+
+(source_file
+  (namespace_statement
+    (annotation_list
+      (annotation
+        (decorator
+          (identifier_or_member_expression
+            (identifier
+              (plain_identifier)))
+          (decorator_arguments
+            (expression_list
+              (union_expression
+                (reference_expression
+                  (identifier_or_member_expression
+                    (identifier
+                      (plain_identifier))))
+                (reference_expression
+                  (identifier_or_member_expression
+                    (identifier
+                      (plain_identifier)))
+                  (template_arguments
+                    (reference_expression
+                      (identifier_or_member_expression
+                        (member_expression
+                          (identifier
+                            (plain_identifier))
+                          (identifier
+                            (plain_identifier)))))
+                    (quoted_string_literal
+                      (quoted_string_fragment)))))))))
+      (annotation
+        (decorator
+          (identifier_or_member_expression
+            (identifier
+              (plain_identifier)))
+          (decorator_arguments
+            (expression_list
+              (reference_expression
+                (identifier_or_member_expression
+                  (identifier
+                    (plain_identifier)))
+                (template_arguments
+                  (tuple_expression
+                    (expression_list
+                      (reference_expression
+                        (identifier_or_member_expression
+                          (identifier
+                            (plain_identifier))))))))))))
+      (annotation
+        (decorator
+          (identifier_or_member_expression
+            (identifier
+              (plain_identifier)))
+          (decorator_arguments
+            (expression_list
+              (quoted_string_literal
+                (quoted_string_fragment))
+              (quoted_string_literal
+                (quoted_string_fragment))
+              (model_expression
+                (model_body
+                  (model_property
+                    (identifier
+                      (plain_identifier))
+                    (reference_expression
+                      (identifier_or_member_expression
+                        (identifier
+                          (plain_identifier))))))))))))
+    (identifier_or_member_expression
+      (identifier
+        (plain_identifier)))))
+
+============================================
+Values in expressions
+============================================
+
+model Upload {
+  file: HttpPart<File, #{ name: "file" }>;
+  tags: string[] = #[];
+  options: Options = #{ retries: 3 };
+}
+
+---
+
+(source_file
+  (model_statement
+    (identifier
+      (plain_identifier))
+    (model_expression
+      (model_body
+        (model_property
+          (identifier
+            (plain_identifier))
+          (reference_expression
+            (identifier_or_member_expression
+              (identifier
+                (plain_identifier)))
+            (template_arguments
+              (reference_expression
+                (identifier_or_member_expression
+                  (identifier
+                    (plain_identifier))))
+              (object_value
+                (object_member
+                  (identifier
+                    (plain_identifier))
+                  (quoted_string_literal
+                    (quoted_string_fragment)))))))
+        (model_property
+          (identifier
+            (plain_identifier))
+          (array_expression
+            (reference_expression
+              (identifier_or_member_expression
+                (identifier
+                  (builtin_type)))))
+          (array_value))
+        (model_property
+          (identifier
+            (plain_identifier))
+          (reference_expression
+            (identifier_or_member_expression
+              (identifier
+                (plain_identifier))))
+          (object_value
+            (object_member
+              (identifier
+                (plain_identifier))
+              (decimal_literal))))))))
+
+============================================
+Named template arguments
+============================================
+
+op get is ArmResourceRead<Vault, Error = CloudError>;
+
+op update is ArmResourcePatchAsync<
+  Vault,
+  VaultProperties,
+  Response =
+    | ArmResponse<Vault>
+    | ArmAcceptedResponse
+>;
+
+---
+
+(source_file
+  (operation_statement
+    (identifier
+      (plain_identifier))
+    (operation_signature_reference
+      (reference_expression
+        (identifier_or_member_expression
+          (identifier
+            (plain_identifier)))
+        (template_arguments
+          (reference_expression
+            (identifier_or_member_expression
+              (identifier
+                (plain_identifier))))
+          (named_template_argument
+            (identifier
+              (plain_identifier))
+            (reference_expression
+              (identifier_or_member_expression
+                (identifier
+                  (plain_identifier)))))))))
+  (operation_statement
+    (identifier
+      (plain_identifier))
+    (operation_signature_reference
+      (reference_expression
+        (identifier_or_member_expression
+          (identifier
+            (plain_identifier)))
+        (template_arguments
+          (reference_expression
+            (identifier_or_member_expression
+              (identifier
+                (plain_identifier))))
+          (reference_expression
+            (identifier_or_member_expression
+              (identifier
+                (plain_identifier))))
+          (named_template_argument
+            (identifier
+              (plain_identifier))
+            (union_expression
+              (union_expression
+                (reference_expression
+                  (identifier_or_member_expression
+                    (identifier
+                      (plain_identifier)))
+                  (template_arguments
+                    (reference_expression
+                      (identifier_or_member_expression
+                        (identifier
+                          (plain_identifier)))))))
+              (reference_expression
+                (identifier_or_member_expression
+                  (identifier
+                    (plain_identifier)))))))))))
+
+============================================
+Meta-member access
+============================================
+
+@@doc(Vaults.update::parameters.body, "The vault update payload");
+
+alias GetResponse = Widgets.read::returnType;
+
+---
+
+(source_file
+  (augment_decorator_statement
+    (identifier_or_member_expression
+      (identifier
+        (plain_identifier)))
+    (decorator_arguments
+      (expression_list
+        (reference_expression
+          (identifier_or_member_expression
+            (member_expression
+              (identifier
+                (plain_identifier))
+              (identifier
+                (plain_identifier))
+              (identifier
+                (plain_identifier))
+              (identifier
+                (plain_identifier)))))
+        (quoted_string_literal
+          (quoted_string_fragment)))))
+  (alias_statement
+    (identifier
+      (plain_identifier))
+    (reference_expression
+      (identifier_or_member_expression
+        (member_expression
+          (identifier
+            (plain_identifier))
+          (identifier
+            (plain_identifier))
+          (identifier
+            (plain_identifier)))))))
+
+============================================
+Identifiers starting with $
+============================================
+
+model ListParams {
+  @query("$top") $top?: int32;
+  @query("$skip") $skip?: int32;
+}
+
+---
+
+(source_file
+  (model_statement
+    (identifier
+      (plain_identifier))
+    (model_expression
+      (model_body
+        (model_property
+          (annotation_list
+            (annotation
+              (decorator
+                (identifier_or_member_expression
+                  (identifier
+                    (plain_identifier)))
+                (decorator_arguments
+                  (expression_list
+                    (quoted_string_literal
+                      (quoted_string_fragment)))))))
+          (identifier
+            (plain_identifier))
+          (reference_expression
+            (identifier_or_member_expression
+              (identifier
+                (builtin_type)))))
+        (model_property
+          (annotation_list
+            (annotation
+              (decorator
+                (identifier_or_member_expression
+                  (identifier
+                    (plain_identifier)))
+                (decorator_arguments
+                  (expression_list
+                    (quoted_string_literal
+                      (quoted_string_fragment)))))))
+          (identifier
+            (plain_identifier))
+          (reference_expression
+            (identifier_or_member_expression
+              (identifier
+                (builtin_type)))))))))
+
+============================================
+Annotations before alias and augment decorators
+============================================
+
+#suppress "deprecated" "Kept for compatibility"
+alias LegacyVault = Vault;
+
+#suppress "no-legacy-usage" "Kept for compatibility"
+@@doc(Vault.name, "The vault name");
+
+---
+
+(source_file
+  (alias_statement
+    (annotation_list
+      (annotation
+        (directive
+          (identifier_or_member_expression
+            (identifier
+              (plain_identifier)))
+          (quoted_string_literal
+            (quoted_string_fragment))
+          (quoted_string_literal
+            (quoted_string_fragment)))))
+    (identifier
+      (plain_identifier))
+    (reference_expression
+      (identifier_or_member_expression
+        (identifier
+          (plain_identifier)))))
+  (augment_decorator_statement
+    (annotation_list
+      (annotation
+        (directive
+          (identifier_or_member_expression
+            (identifier
+              (plain_identifier)))
+          (quoted_string_literal
+            (quoted_string_fragment))
+          (quoted_string_literal
+            (quoted_string_fragment)))))
+    (identifier_or_member_expression
+      (identifier
+        (plain_identifier)))
+    (decorator_arguments
+      (expression_list
+        (reference_expression
+          (identifier_or_member_expression
+            (member_expression
+              (identifier
+                (plain_identifier))
+              (identifier
+                (plain_identifier)))))
+        (quoted_string_literal
+          (quoted_string_fragment))))))
